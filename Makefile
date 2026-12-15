@@ -44,25 +44,23 @@ OBJ		= $(SRC:.c=.o)
 
 HEADER	= $(INC_DIR)so_long.h
 
-all: lib $(NAME)
-
-lib:
-	@make -C $(LIBFT_PATH)
+all: $(NAME)
 
 %.o: %.c $(HEADER)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(LIBFT_LIB):
-	@make -C $(LIBFT_PATH)
+$(LIBFT_LIB): $(wildcard $(LIBFT_PATH)src*/*/*.c) $(LIBFT_PATH)libft.h
+	@$(MAKE) -C $(LIBFT_PATH)
 
 $(MLX_LIB):
-	@make -sC $(MLX_PATH)
+	@test -f $(MLX_PATH)mlx.h || { echo "Missing minilibx-linux (see README.md)"; exit 1; }
+	@$(MAKE) -sC $(MLX_PATH) CC="$(CC) -std=gnu17"
 
 $(NAME): $(LIBFT_LIB) $(MLX_LIB) $(OBJ)
 	$(CC) $(OBJ) $(LIBFT_LIB) $(MLX_LIB) $(MLX_FLAGS) -o $(NAME)
 
 clean:
-	@make clean -sC $(MLX_PATH)
+	@if test -f $(MLX_PATH)Makefile; then $(MAKE) clean -sC $(MLX_PATH); fi
 	@make clean -sC $(LIBFT_PATH)
 	@rm -f $(OBJ)
 
@@ -70,6 +68,7 @@ fclean: clean
 	@rm -f $(NAME)
 	@make fclean -C $(LIBFT_PATH)
 
-re: fclean all
+re: fclean
+	@$(MAKE) all
 
-.PHONY: all clean fclean re lib
+.PHONY: all clean fclean re

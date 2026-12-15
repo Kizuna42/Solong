@@ -21,7 +21,7 @@ int	ft_check_col(char *map_line, char wall, t_data *data)
 		i++;
 	if (map_line[0] != wall || map_line[i - 1] != wall)
 	{
-		ft_error("Error\nMap column not close\n");
+		ft_error("Error\nEach row must start and end with a wall\n");
 		return (0);
 	}
 	data->width = i;
@@ -37,7 +37,7 @@ int	ft_check_line(char *map_line, char wall)
 	{
 		if (map_line[i] != wall)
 		{
-			ft_error("Error\nMap line not close\n");
+			ft_error("Error\nTop and bottom rows must be walls\n");
 			return (0);
 		}
 		i++;
@@ -52,11 +52,6 @@ int	ft_check_other(char *map_line, t_cnt *content)
 	i = 0;
 	while (map_line[i])
 	{
-		if (content->count_e > 1 || content->count_p > 1)
-		{
-			ft_error("Error\nWrong number of player or exit\n");
-			return (0);
-		}
 		if (map_line[i] != content->wall && map_line[i] != content->player
 			&& map_line[i] != content->exit && map_line[i] != content->collect
 			&& map_line[i] != content->space)
@@ -83,7 +78,11 @@ void	ft_check_content(t_data *data)
 			if (data->map[i][y] == data->content.collect)
 				data->content.count_c += 1;
 			if (data->map[i][y] == data->content.player)
+			{
 				data->content.count_p += 1;
+				data->pos.x = y;
+				data->pos.y = i;
+			}
 			if (data->map[i][y] == data->content.exit)
 				data->content.count_e += 1;
 			y++;

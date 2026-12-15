@@ -33,7 +33,7 @@ char	*get_map(int fd)
 		line_map = get_next_line(fd);
 	}
 	if (!*buff)
-		return (free(buff), ft_error("Error\nWrong lecture map\n"));
+		return (free(buff), ft_error("Error\nEmpty or unreadable map\n"));
 	if (has_empty_line(buff))
 		return (free(buff), ft_error("Error\nEmpty line in map\n"));
 	return (buff);
@@ -96,7 +96,7 @@ char	**load_map(int fd, t_data *data)
 	{
 		ft_free_map(data);
 		return (ft_error(
-				"Error\nNeed 1 Player/Exit and at least 1 Object\n"));
+				"Error\nExpected one P, one E and at least one C\n"));
 	}
 	if (!check_map_solvable(data))
 	{
@@ -113,7 +113,7 @@ char	**map_core(char **str, t_data *data)
 
 	data->map = NULL;
 	if (ft_berchr(str[1], ".ber") == 0)
-		return (ft_error("Error\nNo correct format map founded\n"));
+		return (ft_error("Error\nExpected a .ber map\n"));
 	fd = open(str[1], O_RDONLY);
 	if (fd < 0)
 		return (ft_error("Error\nFailed to open file\n"));

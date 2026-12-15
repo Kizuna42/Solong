@@ -12,114 +12,27 @@
 
 #include "../includes/so_long.h"
 
-void	render_top(t_data *data)
+int	move_player(t_data *data, int dx, int dy)
 {
-	int		pos_x;
-	int		pos_y;
+	char	tile;
 
-	pos_x = data->pos.x / data->img.height;
-	pos_y = data->pos.y / data->img.width;
-	if (data->map[pos_y - 1][pos_x] != data->content.wall)
+	tile = data->map[data->pos.y + dy][data->pos.x + dx];
+	if (tile == data->content.wall)
+		return (0);
+	if (tile == data->content.exit && data->content.count_c)
+		return (0);
+	data->count++;
+	print_count("count: ", data->count, "\n");
+	if (tile == data->content.exit)
 	{
-		if (!(data->map[pos_y - 1][pos_x] == data->content.exit))
-		{
-			data->map[pos_y - 1][pos_x] = data->content.player;
-			data->map[pos_y][pos_x] = data->content.space;
-			data->count += 1;
-			print_count("count: ", data->count, "\n");
-		}
-		else
-		{
-			if (chk_collect(data) == 0)
-			{
-				print_count("Congratulations! You won in : ",
-					data->count, " !\n");
-				end(data);
-			}
-		}
+		print_count("Congratulations! You won in ", data->count, " moves!\n");
+		return (end(data));
 	}
-}
-
-void	render_right(t_data *data)
-{
-	int		pos_x;
-	int		pos_y;
-
-	pos_x = data->pos.x / data->img.height;
-	pos_y = data->pos.y / data->img.width;
-	if (data->map[pos_y][pos_x + 1] != data->content.wall)
-	{
-		if (!(data->map[pos_y][pos_x + 1] == data->content.exit))
-		{
-			data->map[pos_y][pos_x + 1] = data->content.player;
-			data->map[pos_y][pos_x] = data->content.space;
-			data->count += 1;
-			print_count("count: ", data->count, "\n");
-		}
-		else
-		{
-			if (chk_collect(data) == 0)
-			{
-				print_count("Congratulations! You won in : ",
-					data->count, " !\n");
-				end(data);
-			}
-		}
-	}
-}
-
-void	render_left(t_data *data)
-{
-	int		pos_x;
-	int		pos_y;
-
-	pos_x = data->pos.x / data->img.height;
-	pos_y = data->pos.y / data->img.width;
-	if (data->map[pos_y][pos_x - 1] != data->content.wall)
-	{
-		if (!(data->map[pos_y][pos_x - 1] == data->content.exit))
-		{
-			data->map[pos_y][pos_x - 1] = data->content.player;
-			data->map[pos_y][pos_x] = data->content.space;
-			data->count += 1;
-			print_count("count: ", data->count, "\n");
-		}
-		else
-		{
-			if (chk_collect(data) == 0)
-			{
-				print_count("Congratulations! You won in : ",
-					data->count, " !\n");
-				end(data);
-			}
-		}
-	}
-}
-
-void	render_down(t_data *data)
-{
-	int		pos_x;
-	int		pos_y;
-
-	pos_x = data->pos.x / data->img.height;
-	pos_y = data->pos.y / data->img.width;
-	if (data->map[pos_y + 1][pos_x] != data->content.wall)
-	{
-		if (!(data->map[pos_y + 1][pos_x] == data->content.exit))
-		{
-			data->map[pos_y + 1][pos_x] = data->content.player;
-			data->map[pos_y][pos_x] = data->content.space;
-			data->count += 1;
-			print_count("count: ", data->count, "\n");
-		}
-		else
-		{
-			if (chk_collect(data) == 0)
-			{
-				print_count("Congratulations! You won in : ",
-					data->count, " !\n");
-				end(data);
-			}
-		}
-	}
+	if (tile == data->content.collect)
+		data->content.count_c--;
+	data->map[data->pos.y][data->pos.x] = data->content.space;
+	data->pos.x += dx;
+	data->pos.y += dy;
+	data->map[data->pos.y][data->pos.x] = data->content.player;
+	return (render(data));
 }
