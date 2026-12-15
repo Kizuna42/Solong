@@ -54,7 +54,7 @@ $(LIBFT_LIB): $(wildcard $(LIBFT_PATH)src*/*/*.c) $(LIBFT_PATH)libft.h
 
 $(MLX_LIB):
 	@test -f $(MLX_PATH)mlx.h || { echo "Missing minilibx-linux (see README.md)"; exit 1; }
-	@$(MAKE) -sC $(MLX_PATH)
+	@$(MAKE) -sC $(MLX_PATH) CC="$(CC) -std=gnu17"
 
 $(NAME): $(LIBFT_LIB) $(MLX_LIB) $(OBJ)
 	$(CC) $(OBJ) $(LIBFT_LIB) $(MLX_LIB) $(MLX_FLAGS) -o $(NAME)
