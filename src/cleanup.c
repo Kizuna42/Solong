@@ -25,6 +25,8 @@ static void	destroy_images(t_data *data)
 	destroy_img(data->mlx_ptr, data->img.img_collect);
 	destroy_img(data->mlx_ptr, data->img.img_player);
 	destroy_img(data->mlx_ptr, data->img.img_exit);
+	destroy_img(data->mlx_ptr, data->img.img_open);
+	destroy_img(data->mlx_ptr, data->img.img_bar);
 }
 
 void	cleanup_exit(t_data *data, int status)

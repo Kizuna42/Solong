@@ -24,31 +24,32 @@ void	set_content(t_cnt *content)
 	content->count_c = 0;
 }
 
-static void	*load_xpm(t_data *data, char *path)
+static void	*load_xpm(t_data *data, char *path, int height)
 {
-	return (mlx_xpm_file_to_image(data->mlx_ptr, path,
-			&(data->img.width), &(data->img.height)));
+	void	*image;
+	int		w;
+	int		h;
+
+	image = mlx_xpm_file_to_image(data->mlx_ptr, path, &w, &h);
+	if (!image || w != TILE || h != height)
+	{
+		if (image)
+			mlx_destroy_image(data->mlx_ptr, image);
+		ft_error("Error\nMissing or invalid tile: ");
+		ft_error(path);
+		ft_error("\n");
+		cleanup_exit(data, 1);
+	}
+	return (image);
 }
 
-int	set_img(t_data *data)
+void	set_img(t_data *data)
 {
-	data->img.height = 80;
-	data->img.width = 80;
-	data->img.floor = "./textures/floor_texture.xpm";
-	data->img.wall = "./textures/wall_texture.xpm";
-	data->img.collect = "./textures/collect.xpm";
-	data->img.player = "./textures/mario_player.xpm";
-	data->img.exit = "./textures/exit_texture.xpm";
-	data->img.img_wall = load_xpm(data, data->img.wall);
-	data->img.img_floor = load_xpm(data, data->img.floor);
-	data->img.img_exit = load_xpm(data, data->img.exit);
-	data->img.img_collect = load_xpm(data, data->img.collect);
-	data->img.img_player = load_xpm(data, data->img.player);
-	if (!data->img.img_wall || !data->img.img_floor || !data->img.img_exit
-		|| !data->img.img_collect || !data->img.img_player)
-	{
-		ft_error("Error\nFailed to load textures\n");
-		return (0);
-	}
-	return (1);
+	data->img.img_wall = load_xpm(data, "textures/stone.xpm", TILE);
+	data->img.img_floor = load_xpm(data, "textures/slate.xpm", TILE);
+	data->img.img_exit = load_xpm(data, "textures/seal.xpm", TILE);
+	data->img.img_open = load_xpm(data, "textures/portal.xpm", TILE);
+	data->img.img_collect = load_xpm(data, "textures/spark.xpm", TILE);
+	data->img.img_player = load_xpm(data, "textures/keeper.xpm", TILE);
+	data->img.img_bar = load_xpm(data, "textures/ribbon.xpm", BAR);
 }

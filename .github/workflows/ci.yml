@@ -8,21 +8,30 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc make xorg libx11-dev libxext-dev libbsd-dev xvfb valgrind
+            gcc make libx11-dev libxext-dev libbsd-dev xvfb xauth xdotool valgrind
 
       - name: Fetch MiniLibX (Linux)
-        run: git clone --depth 1 https://github.com/42Paris/minilibx-linux.git minilibx-linux
+        run: |
+          git init -q minilibx-linux
+          git -C minilibx-linux fetch --depth 1 https://github.com/42Paris/minilibx-linux.git 7dc53a411a7d4ae286c60c6229bd1e395b0efb82
+          git -C minilibx-linux checkout --detach FETCH_HEAD
 
       - name: Build
         run: make
@@ -35,6 +44,9 @@ jobs:
             exit 1
           fi
 
+      - name: Play five routes on a virtual display
+        run: bash tests/play.sh
+
       - name: Map validation tests
         run: ./tests/run_tests.sh
 
@@ -45,12 +57,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Install norminette
-        run: pip install norminette
+        run: pip install norminette==3.3.60
       - name: Norminette (so_long sources)
         run: norminette src includes
       - name: Norminette (libft, informational)

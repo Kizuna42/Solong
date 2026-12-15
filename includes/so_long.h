@@ -22,7 +22,9 @@
 # include <X11/X.h>
 # include <fcntl.h>
 
-// get_next_line関数のプロトタイプ
+# define TILE 64
+# define BAR 40
+
 char	*get_next_line(int fd);
 
 typedef struct img_s
@@ -32,13 +34,8 @@ typedef struct img_s
 	void	*img_exit;
 	void	*img_wall;
 	void	*img_collect;
-	int		height;
-	int		width;
-	char	*player;
-	char	*floor;
-	char	*wall;
-	char	*collect;
-	char	*exit;
+	void	*img_open;
+	void	*img_bar;
 }				t_img;
 
 typedef struct cnt_s
@@ -59,6 +56,14 @@ typedef struct pos_s
 	int		y;
 }				t_pos;
 
+typedef struct search_s
+{
+	t_pos	*stack;
+	char	*seen;
+	size_t	top;
+	int		found;
+}				t_search;
+
 typedef struct data_s
 {
 	void	*mlx_ptr;
@@ -70,8 +75,7 @@ typedef struct data_s
 	t_img	img;
 	t_pos	pos;
 	int		count;
-	int		flood_collect_count;
-	int		flood_exit_found;
+	t_pos	view;
 }				t_data;
 
 int		ft_berchr(char *str, char *cmp);
@@ -88,18 +92,11 @@ int		ft_check_line(char *map_line, char wall);
 int		ft_check_other(char *map_line, t_cnt *content);
 void	ft_check_content(t_data *data);
 int		ft_check_format(char **map);
-int		chk_collect(t_data *data);
-int		set_img(t_data *data);
+void	set_img(t_data *data);
 void	set_content(t_cnt *content);
 void	core_render(t_data *data);
 int		render(void *param);
-void	render_other(t_data *data);
-void	render_background(t_data *data);
-void	render_down(t_data *data);
-void	render_left(t_data *data);
-void	render_right(t_data *data);
-void	render_top(t_data *data);
-void	print_img(t_data *data, void *img, int x, int y);
+int		move_player(t_data *data, int dx, int dy);
 int		key_press(int keysym, t_data *data);
 int		end(t_data *data);
 void	cleanup_exit(t_data *data, int status);

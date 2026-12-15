@@ -12,111 +12,50 @@
 
 #include "../includes/so_long.h"
 
-static char	**copy_map(char **map, int height)
+static void	visit(t_data *data, t_search *search, int x, int y)
 {
-	char	**copy;
-	int		i;
+	size_t	index;
+	char	tile;
 
-	copy = malloc(sizeof(char *) * (height + 1));
-	if (!copy)
-		return (NULL);
-	i = 0;
-	while (i < height)
-	{
-		copy[i] = ft_strdup(map[i]);
-		if (!copy[i])
-		{
-			while (--i >= 0)
-				free(copy[i]);
-			free(copy);
-			return (NULL);
-		}
-		i++;
-	}
-	copy[height] = NULL;
-	return (copy);
-}
-
-static void	free_map_copy(char **map_copy, int height)
-{
-	int	i;
-
-	if (!map_copy)
-		return ;
-	i = 0;
-	while (i < height)
-	{
-		free(map_copy[i]);
-		i++;
-	}
-	free(map_copy);
-}
-
-static void	flood_fill_recursive(char **map, int x, int y, t_data *data)
-{
 	if (x < 0 || y < 0 || x >= data->width || y >= data->height)
 		return ;
-	if (map[y][x] == data->content.wall || map[y][x] == 'F')
+	index = (size_t)y * data->width + x;
+	tile = data->map[y][x];
+	if (search->seen[index] || tile == data->content.wall)
 		return ;
-	if (map[y][x] == data->content.collect)
-		data->flood_collect_count++;
-	if (map[y][x] == data->content.exit)
-	{
-		data->flood_exit_found = 1;
+	search->seen[index] = 1;
+	if (tile == data->content.collect || tile == data->content.exit)
+		search->found++;
+	if (tile == data->content.exit)
 		return ;
-	}
-	map[y][x] = 'F';
-	flood_fill_recursive(map, x + 1, y, data);
-	flood_fill_recursive(map, x - 1, y, data);
-	flood_fill_recursive(map, x, y + 1, data);
-	flood_fill_recursive(map, x, y - 1, data);
-}
-
-static int	find_player_position(char **map, t_data *data, int *x, int *y)
-{
-	int	i;
-	int	j;
-
-	*x = -1;
-	*y = -1;
-	i = 0;
-	while (i < data->height && *x == -1)
-	{
-		j = 0;
-		while (j < data->width && *x == -1)
-		{
-			if (map[i][j] == data->content.player)
-			{
-				*x = j;
-				*y = i;
-			}
-			j++;
-		}
-		i++;
-	}
-	return (*x != -1);
+	search->stack[search->top].x = x;
+	search->stack[search->top].y = y;
+	search->top++;
 }
 
 int	check_map_solvable(t_data *data)
 {
-	char	**map_copy;
-	int		player_x;
-	int		player_y;
+	t_search	search;
+	t_pos		p;
+	size_t		cells;
 
-	map_copy = copy_map(data->map, data->height);
-	if (!map_copy)
-		return (0);
-	if (!find_player_position(map_copy, data, &player_x, &player_y))
+	cells = (size_t)data->width * data->height;
+	search.seen = ft_calloc(cells, 1);
+	search.stack = ft_calloc(cells, sizeof(t_pos));
+	if (!search.seen || !search.stack)
+		return (free(search.seen), free(search.stack), 0);
+	search.top = 0;
+	search.found = 0;
+	visit(data, &search, data->pos.x, data->pos.y);
+	while (search.top)
 	{
-		free_map_copy(map_copy, data->height);
-		return (0);
+		p = search.stack[--search.top];
+		visit(data, &search, p.x + 1, p.y);
+		visit(data, &search, p.x - 1, p.y);
+		visit(data, &search, p.x, p.y + 1);
+		visit(data, &search, p.x, p.y - 1);
 	}
-	data->flood_collect_count = 0;
-	data->flood_exit_found = 0;
-	flood_fill_recursive(map_copy, player_x, player_y, data);
-	free_map_copy(map_copy, data->height);
-	if (data->flood_collect_count != data->content.count_c
-		|| data->flood_exit_found != 1)
-		return (0);
-	return (1);
+	free(search.stack);
+	free(search.seen);
+	return (search.found == data->content.count_c + 1);
 }
