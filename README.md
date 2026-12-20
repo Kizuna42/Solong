@@ -37,7 +37,10 @@ sudo apt-get install gcc make xorg libx11-dev libxext-dev libbsd-dev
 
 ```bash
 git clone https://github.com/42Paris/minilibx-linux.git minilibx-linux
+git -C minilibx-linux switch --detach f07d00f07c5c652223f505b526f84dab73cf2598
 ```
+
+CI と同じ版を使うと、[ウィンドウのサイズ指定を初期化する修正](https://github.com/42Paris/minilibx-linux/commit/a0ce07ba22460ee66e62b6c56d60b33946aeb13d)が入る。すでに取得済みなら、作業中の変更がないことを確認し、`git -C minilibx-linux fetch origin` の後に上の `switch` と `make` を実行する。
 
 ## 🚀 コンパイル・実行
 
@@ -103,8 +106,10 @@ make
 ./tests/run_tests.sh              # 不正マップがエラー終了するか、有効マップで起動するかを確認
 VALGRIND=1 ./tests/run_tests.sh   # エラー系ケースを valgrind でリークチェック
 bash tests/play.sh                # 仮想画面で移動・終了を確認（xvfb、xauth、xdotool が必要）
+bash tests/window_memory.sh       # ウィンドウの起動から Esc 終了までを検査（さらに x11-utils、valgrind が必要）
 ```
 
+- `window_memory.sh` は実際にウィンドウを開き、キー入力を受け付けてから Esc を送る。未初期化の値の使用、不正なメモリアクセス、確実なリークと間接リークを失敗として扱う
 - 不正なマップでは `Error` で始まるメッセージを標準エラーに出力し、終了コード 1 で終了する
 - 有効マップの起動確認は `DISPLAY` があるか `xvfb-run` が使える環境でのみ実行される
 - GitHub Actions（`.github/workflows/ci.yml`）で、ビルド・再リンクの有無・上記テスト・norminette を実行する
