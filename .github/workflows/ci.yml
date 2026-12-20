@@ -25,12 +25,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gcc make libx11-dev libxext-dev libbsd-dev xvfb xauth xdotool valgrind
+            gcc make libx11-dev libxext-dev libbsd-dev xvfb xauth xdotool x11-utils valgrind
 
       - name: Fetch MiniLibX (Linux)
         run: |
           git init -q minilibx-linux
-          git -C minilibx-linux fetch --depth 1 https://github.com/42Paris/minilibx-linux.git 7dc53a411a7d4ae286c60c6229bd1e395b0efb82
+          git -C minilibx-linux fetch --depth 1 https://github.com/42Paris/minilibx-linux.git f07d00f07c5c652223f505b526f84dab73cf2598
           git -C minilibx-linux checkout --detach FETCH_HEAD
 
       - name: Build
@@ -43,6 +43,9 @@ jobs:
             echo "::error::make relinked so_long on a second run"
             exit 1
           fi
+
+      - name: Check window startup and shutdown under Valgrind
+        run: bash tests/window_memory.sh
 
       - name: Play five routes on a virtual display
         run: bash tests/play.sh

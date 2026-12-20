@@ -42,7 +42,7 @@ SRC_FILES	= map.c \
 SRC		= $(addprefix $(SRC_DIR), $(SRC_FILES))
 OBJ		= $(SRC:.c=.o)
 
-HEADER	= $(INC_DIR)so_long.h
+HEADER	= $(INC_DIR)so_long.h $(wildcard $(MLX_PATH)mlx.h)
 
 all: $(NAME)
 
@@ -52,9 +52,11 @@ all: $(NAME)
 $(LIBFT_LIB): $(wildcard $(LIBFT_PATH)src*/*/*.c) $(LIBFT_PATH)libft.h
 	@$(MAKE) -C $(LIBFT_PATH)
 
-$(MLX_LIB):
+$(MLX_LIB): $(wildcard $(MLX_PATH)mlx*.c $(MLX_PATH)mlx*.h)
 	@test -f $(MLX_PATH)mlx.h || { echo "Missing minilibx-linux (see README.md)"; exit 1; }
+	@if test -f $@; then $(MAKE) clean -sC $(MLX_PATH) && test ! -f $@; fi
 	@$(MAKE) -sC $(MLX_PATH) CC="$(CC) -std=gnu17"
+	@test -s $@
 
 $(NAME): $(LIBFT_LIB) $(MLX_LIB) $(OBJ)
 	$(CC) $(OBJ) $(LIBFT_LIB) $(MLX_LIB) $(MLX_FLAGS) -o $(NAME)
