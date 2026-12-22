@@ -53,6 +53,9 @@ jobs:
       - name: Map validation tests
         run: ./tests/run_tests.sh
 
+      - name: Allocation and read failure tests
+        run: bash tests/fault_injection.sh
+
       - name: Map validation tests (valgrind)
         run: VALGRIND=1 ./tests/run_tests.sh
 
