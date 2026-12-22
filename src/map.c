@@ -14,26 +14,27 @@
 
 char	*get_map(int fd)
 {
-	char	*line_map;
+	char	chunk[1025];
 	char	*buff;
 	char	*tmp_buff;
+	ssize_t	bytes;
 
 	buff = ft_strdup("");
+	bytes = 1;
+	while (buff && bytes > 0)
+	{
+		ft_bzero(chunk, sizeof(chunk));
+		bytes = read(fd, chunk, sizeof(chunk) - 1);
+		if (bytes < 0 || ft_strlen(chunk) != (size_t)bytes)
+			return (free(buff), ft_error("Error\nUnreadable or NUL byte\n"));
+		tmp_buff = buff;
+		buff = ft_strjoin(buff, chunk);
+		free(tmp_buff);
+	}
 	if (!buff)
 		return (ft_error("Error\nMemory allocation failed\n"));
-	line_map = get_next_line(fd);
-	while (line_map != NULL)
-	{
-		tmp_buff = buff;
-		buff = ft_strjoin(buff, line_map);
-		free(tmp_buff);
-		free(line_map);
-		if (!buff)
-			return (ft_error("Error\nMemory allocation failed\n"));
-		line_map = get_next_line(fd);
-	}
 	if (!*buff)
-		return (free(buff), ft_error("Error\nEmpty or unreadable map\n"));
+		return (free(buff), ft_error("Error\nEmpty map\n"));
 	if (has_empty_line(buff))
 		return (free(buff), ft_error("Error\nEmpty line in map\n"));
 	return (buff);

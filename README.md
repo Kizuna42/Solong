@@ -19,7 +19,7 @@
 - **グラフィックライブラリ**: MiniLibX (Linux 版)
 - **コンパイル**: 42 Norm 準拠、`-Wall -Wextra -Werror`
 - **メモリ管理**: 終了時にマップと MiniLibX の画像・ウィンドウを解放
-- **ファイル読み込み**: get_next_line 実装使用
+- **ファイル読み込み**: `read` で最後まで読み込み、読み込みの失敗と NUL バイトはエラーにする
 
 ## 📋 要件
 
@@ -105,6 +105,7 @@ Solong/
 make
 ./tests/run_tests.sh              # 不正マップがエラー終了するか、有効マップで起動するかを確認
 VALGRIND=1 ./tests/run_tests.sh   # エラー系ケースを valgrind でリークチェック
+bash tests/fault_injection.sh     # 確保・読み込みの失敗を 1 回ずつ起こし、異常終了・誤った受理・解放漏れがないかを検査
 bash tests/play.sh                # 仮想画面で移動・終了を確認（xvfb、xauth、xdotool が必要）
 bash tests/window_memory.sh       # ウィンドウの起動から Esc 終了までを検査（さらに x11-utils、valgrind が必要）
 ```
@@ -124,6 +125,8 @@ bash tests/window_memory.sh       # ウィンドウの起動から Esc 終了ま
 | `map_empty_line.ber` | 途中に空行 |
 | `map_not_rectangle.ber` | 長方形でない |
 | `map_unknown_char.ber` | 未知の文字 |
+| `map_nul_byte.ber` | NUL バイトの後に不正な内容 |
+| `map_bad_last_line.ber` | 最終行だけが不正 |
 | `map_not_closed.ber` | 壁で囲まれていない |
 | `map_one_line.ber` | 1 行だけ |
 | `map_no_player.ber` / `map_noexit.ber` / `map_no_collect.ber` | P / E / C がない |

@@ -54,6 +54,8 @@ err_case "空ファイル" map/map_empty.ber
 err_case "途中に空行" map/map_empty_line.ber
 err_case "長方形でない" map/map_not_rectangle.ber
 err_case "未知の文字" map/map_unknown_char.ber
+err_case "NUL バイトの後に不正な内容" map/map_nul_byte.ber
+err_case "最終行だけが不正" map/map_bad_last_line.ber
 err_case "壁で囲まれていない" map/map_not_closed.ber
 err_case "1 行だけのマップ" map/map_one_line.ber
 err_case "プレイヤーなし" map/map_no_player.ber
